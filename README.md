@@ -21,9 +21,18 @@ The calculator presents the bootstrap-shrunken development model (ten predictors
 |---|---|
 | `docs/index.html` | Calculator as served on GitHub Pages (identical to Data S1) |
 | `Data_S1_web_calculator_v1.1.html` | Archived copy of the calculator submitted as Data S1 (v1.1) |
+| `Code/` | Analysis code (see below) |
 | `README.md` | This file |
 
-Analysis code (model development and validation scripts) will be added to this repository.
+## Analysis code (`Code/`)
+
+Complete analysis pipeline for the manuscript (26 scripts):
+
+- **R** (`01_select.R`, `02_main.R`, `03_sens.R`, `05_lassopath.R`, `06_nomogram.R`, `06b_nomogram_dev.R`, `09_period.R`, `12_fullboot.R`, `13_extra.R`, `14_app_ref.R`, `16_review_analyses.R`, `17_review_extra.R`, `18_review_nb.R`, `19_recal_exact.R`): data preparation, LASSO with bootstrap stability selection, model fitting and shrinkage, internal and temporal validation, calibration, decision curve analysis, sensitivity and subgroup analyses, nomograms, and reviewer-requested analyses.
+- **Python** (`prep.py`, `04_tables.py`, `07_figs.py`, `07b_flow.py`, `08_tables_docx.py`, `15_jgh_figs.py`, `docx_util.py`, `jgh_common.py`, `jgh_build.py`, `jgh_text.py`, `ms_text.py`): table and figure generation and assembly of the submission documents.
+- **Verification** (`verify_calculator.js`): Node.js script that extracts the model from the calculator HTML and checks its predictions against the R reference predictions for all 946 analysed patients (`node verify_calculator.js <calculator.html> <validation_reference_predictions.csv>`).
+
+Expected layout: the raw data workbook in `input/`, intermediate results in `out/`, figures in `fig/` and `fig_jgh/`, and deliverables in `deliver/`. De-identified data are available from the corresponding author on reasonable request, subject to institutional approval.
 
 ## Version and verification
 
