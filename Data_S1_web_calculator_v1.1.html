@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GHP Recurrence Risk Calculator</title>
+<meta name="description" content="Risk calculator for recurrence after endoscopic resection of gastric hyperplastic polyps (research use only).">
+<style>
+:root{
+  --bg:#f4f7fb; --card:#ffffff; --ink:#1b2a3a; --muted:#5d6b7a; --line:#e3e9f0;
+  --brand:#0f6e8c; --brand2:#1594b8; --brand-soft:#e6f4f8;
+  --low:#2e9e6b; --low-soft:#e5f5ee; --mid:#e0a020; --mid-soft:#fdf4e1; --high:#d2513f; --high-soft:#fbeae7;
+  --radius:16px; --shadow:0 6px 24px rgba(20,45,80,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(120deg,#0b4f68 0%,#0f6e8c 45%,#1aa0c4 100%);color:#fff;padding:26px 0 70px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:.2px}
+.sub{margin:4px 0 0;opacity:.88;font-size:14px}
+.lang{display:inline-flex;background:rgba(255,255,255,.15);border-radius:999px;padding:4px;gap:2px}
+.lang button{border:0;background:transparent;color:#fff;font:inherit;font-size:14px;padding:6px 16px;border-radius:999px;cursor:pointer;transition:.2s}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.ruo{margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px;font-size:13px}
+main{margin-top:-48px;padding-bottom:40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}.result{position:static}}
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  header{padding:18px 0 62px}
+  h1{font-size:18px}
+  .sub{font-size:13px}
+  .card{padding:18px 16px}
+  details{padding:4px 16px}
+  .row{flex-wrap:wrap;gap:8px}
+  .row .label{flex:1 1 100%}
+  .seg{margin-left:auto}
+  .bmi{width:100%;justify-content:flex-end}
+  .bmi input[type=range]{flex:1;width:auto;min-width:0}
+  .prob .num{font-size:48px}
+  .contrib{grid-template-columns:minmax(96px,132px) 1fr 34px;font-size:12.5px}
+  .obs{padding:10px}
+  .obs table{font-size:12px}
+  .obs td{white-space:normal}
+}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px}
+.card h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.card .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+.group-title{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin:18px 0 6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.label{display:flex;flex-direction:column;min-width:0}
+.label b{font-weight:600;font-size:14.5px}
+.label small{color:var(--muted);font-size:12.3px;line-height:1.4}
+.seg{display:inline-flex;background:#eef2f6;border-radius:10px;padding:3px;flex:none}
+.seg button{border:0;background:transparent;font:inherit;font-size:13.5px;color:var(--muted);padding:6px 14px;border-radius:8px;cursor:pointer;min-width:64px;transition:.15s;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.seg button[aria-pressed="true"].yes{color:var(--brand)}
+.seg button:focus-visible,.lang button:focus-visible,.btn:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
+.bmi{display:flex;align-items:center;gap:12px;flex:none}
+.bmi input[type=range]{width:150px;accent-color:var(--brand)}
+.bmi input[type=number]{width:74px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;text-align:center}
+.warn{color:var(--high);font-size:12px;margin-top:2px;display:none}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:13.5px;padding:8px 14px;border-radius:10px;cursor:pointer}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn:hover{filter:brightness(.97)}
+.result{position:sticky;top:16px}
+.recal{font-size:13.5px;color:var(--muted);margin:2px 0 4px}
+.recal b{color:var(--ink);font-variant-numeric:tabular-nums}
+.prob{display:flex;align-items:flex-end;gap:14px;margin:6px 0 4px}
+.prob .num{font-size:56px;font-weight:750;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.prob .unit{font-size:22px;font-weight:600;margin-bottom:6px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:14px;padding:6px 12px;border-radius:999px;margin-bottom:8px}
+.badge i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.bar{position:relative;height:16px;border-radius:999px;background:#eef2f6;overflow:visible;margin:22px 0 8px}
+.zone{position:absolute;top:0;bottom:0}
+.marker{position:absolute;top:-8px;width:3px;height:32px;background:var(--ink);border-radius:2px;transform:translateX(-50%);transition:left .35s ease}
+.marker:after{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
+.ticks{position:relative;height:18px;font-size:11.5px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.obs{background:#f6f9fc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:14px}
+.obs table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
+.obs th,.obs td{text-align:left;padding:5px 4px;border-top:1px solid var(--line)}
+.obs th{font-weight:600;color:var(--muted);border-top:0;vertical-align:bottom;line-height:1.25}
+.obs th small{font-weight:500}
+.obs td{white-space:nowrap}
+.obs td:first-child{white-space:normal}
+.obs tr.cur td{font-weight:700}
+.obs td:first-child i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.section{margin-top:22px}
+.contrib{display:grid;grid-template-columns:minmax(120px,180px) 1fr 44px;gap:6px 10px;align-items:center;font-size:13px}
+.contrib .track{height:10px;background:#eef2f6;border-radius:999px;overflow:hidden}
+.contrib .fill{height:100%;background:linear-gradient(90deg,var(--brand2),var(--brand));border-radius:999px;transition:width .35s ease}
+.contrib .pts{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.contrib .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nomo{width:100%;height:auto;display:block}
+details{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 24px;margin-top:22px}
+details summary{cursor:pointer;font-weight:650;padding:16px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details summary:after{content:"+";font-size:20px;color:var(--brand)}
+details[open] summary:after{content:"–"}
+details .body{padding:0 0 18px;font-size:14px;color:#2b3b4c}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.8px;background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.kv div{background:#f6f9fc;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kv b{display:block;font-size:19px;color:var(--brand)}
+.kv span{font-size:12.5px;color:var(--muted)}
+.disclaimer{background:var(--high-soft);border:1px solid #f1c9c2;color:#7a2a1f;border-radius:var(--radius);padding:14px 18px;margin-top:22px;font-size:13.5px}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+.mbar{display:none}
+@media (max-width:920px){
+  .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:20;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(20,45,80,.18);padding:10px 14px;cursor:pointer;transition:opacity .2s,transform .2s}
+  .mbar.hide{opacity:0;transform:translateY(16px);pointer-events:none}
+  .mbar .mnum{font-size:24px;font-weight:750;font-variant-numeric:tabular-nums}
+  .mbar .mlab{font-size:12.5px;color:var(--muted)}
+  .mbar .mgo{font-size:13px;font-weight:600;color:var(--brand);white-space:nowrap}
+  main{padding-bottom:96px}
+}
+@media print{.mbar{display:none!important}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1b2a3a;color:#fff;padding:9px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media print{
+  header{background:none;color:var(--ink);padding:0 0 10px}
+  .lang,.actions,.ruo{display:none}
+  main{margin-top:0}
+  .card,details{box-shadow:none;border:1px solid var(--line)}
+  details{display:block}
+  details .body{display:block}
+  .result{position:static}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l3.5-4 3 2.5L19 7"/><circle cx="19" cy="7" r="1.3" fill="#fff"/></svg>
+        </div>
+        <div>
+          <h1 data-i18n="title">Gastric Hyperplastic Polyp Recurrence Risk Calculator</h1>
+          <p class="sub" data-i18n="subtitle">Predicted probability of recurrence at the first surveillance endoscopy 6–24 months after endoscopic resection</p>
+        </div>
+      </div>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+    <div class="ruo">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+      <span data-i18n="ruo">Research use only · not externally validated</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <!-- Inputs -->
+    <section class="card" aria-labelledby="h-in">
+      <h2 id="h-in" data-i18n="inTitle">Patient and polyp characteristics</h2>
+      <p class="hint" data-i18n="inHint">For adults after endoscopic resection of a histologically confirmed hyperplastic polyp ≥5 mm without high-grade dysplasia. Results update automatically.</p>
+      <div id="inputs"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="reset" data-i18n="reset">Reset</button>
+        <button type="button" class="btn" id="example" data-i18n="example">Load example</button>
+        <button type="button" class="btn" id="copy" data-i18n="copy">Copy summary</button>
+        <button type="button" class="btn primary" id="print" data-i18n="print">Print / save PDF</button>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section class="card result" aria-labelledby="h-out" aria-live="polite">
+      <h2 id="h-out" data-i18n="outTitle">Predicted risk of recurrence</h2>
+      <div class="prob"><span class="num" id="pnum">–</span><span class="unit">%</span></div>
+      <div class="badge" id="badge"><i></i><span id="badgeText"></span></div>
+      <div class="recal" id="recalLine"><span data-i18n="recalLab">After recalibration to 2022–2023 patients</span>: <b id="rnum">–</b>%</div>
+      <div class="bar" id="bar">
+        <div class="zone" style="left:0;width:20%;background:var(--low-soft);border-radius:999px 0 0 999px"></div>
+        <div class="zone" style="left:20%;width:30%;background:var(--mid-soft)"></div>
+        <div class="zone" style="left:50%;width:50%;background:var(--high-soft);border-radius:0 999px 999px 0"></div>
+        <div class="marker" id="marker" style="left:0"></div>
+      </div>
+      <div class="ticks" id="ticks"></div>
+      <p class="hint" style="margin-top:6px" data-i18n="scaleNote">Scale is expanded below 25%; zone boundaries at 10% and 25%.</p>
+
+      <div class="obs">
+        <div data-i18n="obsTitle"><b>Observed recurrence by risk group</b></div>
+        <table>
+          <thead><tr><th data-i18n="thGroup">Risk group</th><th data-i18n="thAll">Development (n = 669)</th><th data-i18n="thVal">Temporal validation (n = 277)</th></tr></thead>
+          <tbody id="obsBody"></tbody>
+        </table>
+        <p class="hint" style="margin:8px 0 0;font-size:12px" data-i18n="obsNote">Groups are defined by the predicted risk of this model (main estimate), as reported in the paper.</p>
+      </div>
+
+      <div class="section">
+        <div class="group-title" data-i18n="contribTitle">Contribution of each factor (nomogram points)</div>
+        <div class="contrib" id="contrib"></div>
+      </div>
+
+      <div class="section">
+        <div class="group-title" data-i18n="nomoTitle">Interactive nomogram: total points → probability</div>
+        <svg class="nomo" id="nomo" viewBox="0 0 520 120" role="img" aria-label="Total points to probability axis"></svg>
+      </div>
+    </section>
+  </div>
+
+  <div class="disclaimer" data-i18n="disclaimer"><b>Disclaimer.</b> This calculator implements a research prediction model developed in a single-center retrospective cohort in China (2018–2021) and validated only in later patients at the same center (2022–2023; AUC 0.68, calibration slope 0.60). It has not been externally validated. Because the validation slope was 0.60, the main estimate tends to overstate high risks and understate low risks; the recalibrated estimate corrects this for the validation period but was itself derived from those patients. The effect of anticoagulant use was unstable over time. The model estimates the risk of benign hyperplastic polyp recurrence only and does not predict dysplasia or gastric cancer. It must not replace clinical judgement or guideline-based surveillance for atrophy, intestinal metaplasia or dysplasia.</div>
+
+  <details>
+    <summary data-i18n="aboutTitle">About the model</summary>
+    <div class="body">
+      <p data-i18n="aboutText">Multivariable logistic regression developed in 669 patients treated in 2018–2021, with predictors selected by LASSO with bootstrap stability selection. Coefficients were multiplied by a bootstrap shrinkage factor (0.90) and the intercept was re-estimated. This is the model that was tested in 277 patients treated in 2022–2023 and that underlies the nomogram in the paper (Figure 2).</p>
+      <div class="kv">
+        <div><b>15.1%</b><span data-i18n="kv1">Observed recurrence in development (101/669)</span></div>
+        <div><b>0.778</b><span data-i18n="kv2">Optimism-corrected AUC in development</span></div>
+        <div><b>0.682</b><span data-i18n="kv3">AUC in temporal validation (2022–2023)</span></div>
+        <div><b>0.60</b><span data-i18n="kv4">Calibration slope in temporal validation</span></div>
+      </div>
+      <p data-i18n="eqTitle"><b>Model equation</b></p>
+      <div class="eq" id="eq"></div>
+      <p data-i18n="defTitle" style="margin-top:14px"><b>Predictor definitions</b></p>
+      <ul id="defs" style="margin:6px 0 0;padding-left:20px"></ul>
+      <p data-i18n="cite" style="margin-top:14px"><b>Citation.</b> [Authors]. Recurrence after resection of gastric hyperplastic polyps: development and temporal validation of a prediction model. [Journal, year, DOI].</p>
+    </div>
+  </details>
+</main>
+
+<footer><span data-i18n="footer">Calculator v1.1 · development model, 2026-12 · all computation runs locally in your browser; no data are sent or stored.</span></footer>
+<div class="mbar" id="mbar" role="button" tabindex="0" aria-controls="h-out">
+  <div><div class="mlab" data-i18n="outTitle">Predicted risk of recurrence</div><div><span class="mnum" id="mnum">–</span><span class="mnum" style="font-size:16px">%</span> <span class="badge" id="mbadge" style="margin:0 0 0 6px;padding:3px 9px;font-size:12.5px"><i></i><span id="mbadgeText"></span></span></div></div>
+  <div class="mgo" data-i18n="viewDetail">Details ↓</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*MODEL-START*/
+// Development model (n = 669, 2018–2021) as tested in temporal validation; coefficients after uniform bootstrap shrinkage (0.90)
+const MODEL = {
+  intercept: -5.4467156651276,
+  beta: {
+    male: 0.722821227917811,
+    bmi: 0.0697259247635321,
+    alcohol: 0.458520525060683,
+    htn: 0.658898000642161,
+    lipid: 0.609469903798743,
+    ppi: 0.699448949985066,
+    anticoag: 1.84840911365767,
+    antrum: 0.419204394757457,
+    erosion: 0.823976434225775,
+    lobulation: 0.840398535853939
+  },
+  // logistic recalibration estimated in the 2022–2023 validation cohort: LP' = a + b * LP
+  recal: {a: -0.478215486870639, b: 0.60264495690894}
+};
+function linearPredictor(x){
+  const b = MODEL.beta;
+  return MODEL.intercept + b.male*x.male + b.bmi*x.bmi + b.alcohol*x.alcohol + b.htn*x.htn +
+    b.lipid*x.lipid + b.ppi*x.ppi + b.anticoag*x.anticoag + b.antrum*x.antrum + b.erosion*x.erosion + b.lobulation*x.lobulation;
+}
+function predict(x){ return 1/(1+Math.exp(-linearPredictor(x))); }
+function predictRecal(x){ return 1/(1+Math.exp(-(MODEL.recal.a + MODEL.recal.b*linearPredictor(x)))); }
+/*MODEL-END*/
+
+// Nomogram points as in Figure 2 of the paper: anticoagulant use = 100 points; BMI scored from 16 kg/m² (0 points)
+const BMI_REF = 16, BMI_MAX = 38;
+const PTS_PER_LP = 100 / MODEL.beta.anticoag;
+const LP_AT_ZERO = MODEL.intercept + MODEL.beta.bmi * BMI_REF;
+
+const GROUPS = {
+  low:  {all:[15,326], val:[11,135]},
+  mid:  {all:[35,226], val:[17,85]},
+  high: {all:[51,117], val:[19,57]}
+};
+
+const I18N = {
+  en: {
+    title:"Gastric Hyperplastic Polyp Recurrence Risk Calculator",
+    subtitle:"Predicted probability of recurrence at the first surveillance endoscopy 6–24 months after endoscopic resection",
+    ruo:"Research use only · not externally validated",
+    inTitle:"Patient and polyp characteristics",
+    inHint:"For adults after endoscopic resection of a histologically confirmed hyperplastic polyp ≥5 mm without high-grade dysplasia. Results update automatically.",
+    reset:"Reset", example:"Load example", copy:"Copy summary", print:"Print / save PDF",
+    outTitle:"Predicted risk of recurrence",
+    scaleNote:"Scale is expanded below 25%; zone boundaries at 10% and 25%.",
+    obsTitle:"<b>Observed recurrence by risk group</b>",
+    thGroup:"Risk group", thAll:"Development<br><small>n = 669</small>", thVal:"Temporal validation<br><small>n = 277</small>",
+    obsNote:"Groups are defined by the predicted risk of this model (main estimate), as reported in the paper.",
+    recalLab:"After recalibration to 2022–2023 patients",
+    contribTitle:"Contribution of each factor (nomogram points)",
+    nomoTitle:"Interactive nomogram: total points → probability",
+    totalPts:"Total points", probAxis:"Probability",
+    low:"Low risk", mid:"Intermediate risk", high:"High risk",
+    lowR:"Low (<10%)", midR:"Intermediate (10%–<25%)", highR:"High (≥25%)",
+    disclaimer:"<b>Disclaimer.</b> This calculator implements a research prediction model developed in a single-center retrospective cohort in China (2018–2021) and validated only in later patients at the same center (2022–2023; AUC 0.68, calibration slope 0.60). It has not been externally validated. Because the validation slope was 0.60, the main estimate tends to overstate high risks and understate low risks; the recalibrated estimate corrects this for the validation period but was itself derived from those patients. The effect of anticoagulant use was unstable over time. The model estimates the risk of benign hyperplastic polyp recurrence only and does not predict dysplasia or gastric cancer. It must not replace clinical judgement or guideline-based surveillance for atrophy, intestinal metaplasia or dysplasia.",
+    aboutTitle:"About the model",
+    aboutText:"Multivariable logistic regression developed in 669 patients treated in 2018–2021, with predictors selected by LASSO with bootstrap stability selection. Coefficients were multiplied by a bootstrap shrinkage factor (0.90) and the intercept was re-estimated. This is the model that was tested in 277 patients treated in 2022–2023 and that underlies the nomogram in the paper (Figure 2).",
+    kv1:"Observed recurrence in development (101/669)", kv2:"Optimism-corrected AUC in development", kv3:"AUC in temporal validation (2022–2023)", kv4:"Calibration slope in temporal validation",
+    eqTitle:"<b>Model equation</b>", defTitle:"<b>Predictor definitions</b>",
+    cite:"<b>Citation.</b> [Authors]. Recurrence after resection of gastric hyperplastic polyps: development and temporal validation of a prediction model. [Journal, year, DOI].",
+    viewDetail:"Details ↓",
+    footer:"Calculator v1.1 · development model, 2026-12 · all computation runs locally in your browser; no data are sent or stored.",
+    groupHost:"Host factors", groupMed:"Medication at the time of resection", groupPolyp:"Index polyp (endoscopic appearance)",
+    yes:"Yes", no:"No", male:"Male", female:"Female", antrumY:"Antrum/angulus", antrumN:"Other site",
+    f_male:"Sex", h_male:"",
+    f_bmi:"Body mass index (kg/m²)", h_bmi:"Weight / height²",
+    bmiWarn:"Outside the range of the development data (15.5–38.0 kg/m²); interpret with caution.",
+    f_alcohol:"Regular alcohol drinking", h_alcohol:"At least once a week",
+    f_htn:"Hypertension", h_htn:"Diagnosis, antihypertensive drug, or office BP ≥140/90 mmHg",
+    f_lipid:"Dyslipidemia", h_lipid:"Diagnosis, lipid-lowering drug, or TC ≥6.2, LDL-C ≥4.1, TG ≥2.3 or HDL-C <1.0 mmol/L",
+    f_ppi:"Proton pump inhibitor use", h_ppi:"Current use recorded at the index resection",
+    f_anticoag:"Anticoagulant use", h_anticoag:"Warfarin, dabigatran, rivaroxaban, apixaban or edoxaban; effect unstable over time, interpret with caution",
+    f_antrum:"Location of the largest polyp", h_antrum:"Antrum (including pylorus) or angulus vs other sites",
+    f_erosion:"Erosion or white coating", h_erosion:"Surface erosion or adherent white (fibrinous) exudate",
+    f_lobulation:"Lobulation", h_lobulation:"Lobulated surface of the polyp",
+    copied:"Summary copied to clipboard", copyFail:"Copy failed – please select and copy manually",
+    sumHead:"GHP recurrence risk calculator (research use only)",
+    sumRisk:"Predicted risk of recurrence at first surveillance EGD (6–24 months)",
+    sumGroup:"Risk group", sumPts:"Total nomogram points", sumRecal:"After recalibration to 2022–2023 patients",
+    obsFmt:(e,n)=>`${(100*e/n).toFixed(1)}% (${e}/${n})`,
+    defs:[
+      "Sex and BMI recorded at the index resection.",
+      "Regular alcohol drinking: at least once a week.",
+      "Hypertension: documented diagnosis, current antihypertensive treatment, or office blood pressure ≥140/90 mmHg.",
+      "Dyslipidemia: documented diagnosis, current lipid-lowering treatment, or TC ≥6.2, LDL-C ≥4.1, TG ≥2.3 or HDL-C <1.0 mmol/L.",
+      "PPI and anticoagulant use: current use recorded in the medical record at the index resection (anticoagulants: warfarin, dabigatran, rivaroxaban, apixaban, edoxaban; antiplatelet agents are not included).",
+      "Location, erosion or white coating, and lobulation refer to the largest (index) polyp, assessed on white-light images."
+    ]
+  },
+  zh: {
+    title:"胃增生性息肉复发风险计算器",
+    subtitle:"预测内镜切除术后 6–24 个月首次复查胃镜时的复发概率",
+    ruo:"仅供研究使用 · 尚未外部验证",
+    inTitle:"患者与息肉特征",
+    inHint:"适用于成人，内镜切除病理证实为增生性息肉、最大径 ≥5 mm 且无高级别异型增生者。结果随输入自动更新。",
+    reset:"重置", example:"载入示例", copy:"复制结果", print:"打印 / 保存 PDF",
+    outTitle:"预测复发风险",
+    scaleNote:"25% 以下刻度已放大；分区界值为 10% 和 25%。",
+    obsTitle:"<b>各风险组的实际复发率</b>",
+    thGroup:"风险分组", thAll:"开发集<br><small>n = 669</small>", thVal:"时间验证集<br><small>n = 277</small>",
+    obsNote:"按本模型的预测风险（主估计值）分组，与论文报告一致。",
+    recalLab:"按 2022–2023 年患者再校准后",
+    contribTitle:"各因素贡献（列线图分值）",
+    nomoTitle:"交互式列线图：总分 → 复发概率",
+    totalPts:"总分", probAxis:"概率",
+    low:"低风险", mid:"中风险", high:"高风险",
+    lowR:"低（<10%）", midR:"中（10%–<25%）", highR:"高（≥25%）",
+    disclaimer:"<b>免责声明。</b>本计算器基于中国单中心回顾性队列（2018–2021 年）建立的研究用预测模型，仅在同一中心的后期病例（2022–2023 年）中做过时间验证（AUC 0.68，校准斜率 0.60），尚未经外部验证。由于验证斜率为 0.60，主估计值往往高估高风险、低估低风险；再校准估计值在验证期纠正了这一偏差，但它本身就是用这批患者估计的。抗凝药的效应随时间不稳定。本模型只估计良性增生性息肉复发的风险，不能预测异型增生或胃癌，不能替代临床判断，也不能替代指南推荐的针对萎缩、肠化或异型增生的监测。",
+    aboutTitle:"关于模型",
+    aboutText:"模型为多因素 logistic 回归，在 2018–2021 年的 669 例患者中建立，预测因子由 LASSO 结合 bootstrap 稳定性选择确定。回归系数乘以 bootstrap 收缩因子（0.90），并重新估计截距。这就是在 2022–2023 年 277 例患者中做过时间验证、论文列线图（图 2）所用的模型。",
+    kv1:"开发集实际复发率（101/669）", kv2:"开发集乐观校正 AUC", kv3:"时间验证集 AUC（2022–2023）", kv4:"时间验证集校准斜率",
+    eqTitle:"<b>模型方程</b>", defTitle:"<b>预测因子定义</b>",
+    cite:"<b>引用。</b>[作者]. Recurrence after resection of gastric hyperplastic polyps: development and temporal validation of a prediction model. [期刊, 年份, DOI].",
+    viewDetail:"查看详情 ↓",
+    footer:"计算器 v1.1 · 开发模型，2026-12 · 全部计算在本地浏览器完成，不上传、不保存任何数据。",
+    groupHost:"宿主因素", groupMed:"切除时用药", groupPolyp:"主要息肉（内镜表现）",
+    yes:"是", no:"否", male:"男", female:"女", antrumY:"胃窦/胃角", antrumN:"其他部位",
+    f_male:"性别", h_male:"",
+    f_bmi:"体质指数（kg/m²）", h_bmi:"体重 / 身高²",
+    bmiWarn:"超出建模数据范围（15.5–38.0 kg/m²），结果请谨慎解读。",
+    f_alcohol:"规律饮酒", h_alcohol:"每周至少饮酒 1 次",
+    f_htn:"高血压", h_htn:"病历诊断、在用降压药，或诊室血压 ≥140/90 mmHg",
+    f_lipid:"血脂异常", h_lipid:"病历诊断、在用调脂药，或 TC ≥6.2、LDL-C ≥4.1、TG ≥2.3、HDL-C <1.0 mmol/L",
+    f_ppi:"质子泵抑制剂（PPI）使用", h_ppi:"切除时病历记录在用",
+    f_anticoag:"抗凝药使用", h_anticoag:"华法林、达比加群、利伐沙班、阿哌沙班或依度沙班；该效应随时间不稳定，请谨慎解读",
+    f_antrum:"最大息肉部位", h_antrum:"胃窦（含幽门）或胃角 vs 其他部位",
+    f_erosion:"糜烂或白苔", h_erosion:"息肉表面糜烂或附着白色渗出物（纤维素）",
+    f_lobulation:"分叶", h_lobulation:"息肉表面呈分叶状",
+    copied:"结果已复制到剪贴板", copyFail:"复制失败，请手动选择复制",
+    sumHead:"胃增生性息肉复发风险计算器（仅供研究使用）",
+    sumRisk:"术后 6–24 个月首次复查胃镜时的预测复发风险",
+    sumGroup:"风险分组", sumPts:"列线图总分", sumRecal:"按 2022–2023 年患者再校准后",
+    obsFmt:(e,n)=>`${(100*e/n).toFixed(1)}%（${e}/${n}）`,
+    defs:[
+      "性别和 BMI 以切除时的记录为准。",
+      "规律饮酒：每周至少饮酒 1 次。",
+      "高血压：病历诊断、在用降压药，或诊室血压 ≥140/90 mmHg。",
+      "血脂异常：病历诊断、在用调脂药，或 TC ≥6.2、LDL-C ≥4.1、TG ≥2.3、HDL-C <1.0 mmol/L 任一项。",
+      "PPI 与抗凝药：切除时病历记录在用（抗凝药包括华法林、达比加群、利伐沙班、阿哌沙班、依度沙班；不含抗血小板药）。",
+      "部位、糜烂或白苔、分叶均指最大（主要）息肉，依据白光内镜图像判断。"
+    ]
+  }
+};
+
+const FIELDS = [
+  {group:"groupHost", key:"male", type:"seg", opts:[[0,"female"],[1,"male"]]},
+  {group:"groupHost", key:"bmi", type:"bmi"},
+  {group:"groupHost", key:"alcohol", type:"yn"},
+  {group:"groupHost", key:"htn", type:"yn"},
+  {group:"groupHost", key:"lipid", type:"yn"},
+  {group:"groupMed", key:"ppi", type:"yn"},
+  {group:"groupMed", key:"anticoag", type:"yn"},
+  {group:"groupPolyp", key:"antrum", type:"seg", opts:[[0,"antrumN"],[1,"antrumY"]]},
+  {group:"groupPolyp", key:"erosion", type:"yn"},
+  {group:"groupPolyp", key:"lobulation", type:"yn"}
+];
+const DEFAULT = {male:0,bmi:24,alcohol:0,htn:0,lipid:0,ppi:0,anticoag:0,antrum:0,erosion:0,lobulation:0};
+const EXAMPLE = {male:1,bmi:27.5,alcohol:0,htn:1,lipid:1,ppi:1,anticoag:0,antrum:1,erosion:0,lobulation:1};
+let state = {...DEFAULT};
+let lang = "en";
+const $ = s => document.querySelector(s);
+const t = k => I18N[lang][k];
+
+function buildInputs(){
+  const box = $("#inputs"); box.innerHTML = "";
+  let cur = null;
+  FIELDS.forEach(f=>{
+    if(f.group!==cur){ cur=f.group; const g=document.createElement("div"); g.className="group-title"; g.textContent=t(f.group); box.appendChild(g); }
+    const row=document.createElement("div"); row.className="row";
+    const lab=document.createElement("div"); lab.className="label";
+    const h=t("h_"+f.key);
+    lab.innerHTML=`<b id="lb-${f.key}">${t("f_"+f.key)}</b>${h?`<small>${h}</small`:""}`;
+    if(f.key==="bmi"){ const w=document.createElement("div"); w.className="warn"; w.id="bmiWarn"; w.textContent=t("bmiWarn"); lab.appendChild(w); }
+    row.appendChild(lab);
+    if(f.type==="bmi"){
+      const c=document.createElement("div"); c.className="bmi";
+      c.innerHTML=`<input type="range" min="15" max="40" step="0.1" id="bmiR" aria-labelledby="lb-bmi"><input type="number" min="10" max="60" step="0.1" id="bmiN" aria-labelledby="lb-bmi">`;
+      row.appendChild(c);
+    } else {
+      const opts = f.type==="yn" ? [[0,"no"],[1,"yes"]] : f.opts;
+      const seg=document.createElement("div"); seg.className="seg"; seg.setAttribute("role","group"); seg.setAttribute("aria-labelledby","lb-"+f.key);
+      opts.forEach(([v,k])=>{
+        const b=document.createElement("button"); b.type="button"; b.textContent=t(k); b.dataset.key=f.key; b.dataset.val=v;
+        if(v===1) b.classList.add("yes");
+        b.addEventListener("click",()=>{ state[f.key]=v; sync(); });
+        seg.appendChild(b);
+      });
+      row.appendChild(seg);
+    }
+    box.appendChild(row);
+  });
+  const r=$("#bmiR"), n=$("#bmiN");
+  r.addEventListener("input",()=>{ state.bmi=parseFloat(r.value); sync(); });
+  n.addEventListener("input",()=>{ const v=parseFloat(n.value); if(!isNaN(v)){ state.bmi=v; sync(true); } });
+}
+
+function riskGroup(p){ return p<0.10?"low":(p<0.25?"mid":"high"); }
+function barPos(p){ // piecewise-linear display scale: 0–10% → 0–20%, 10–25% → 20–50%, 25–100% → 50–100%
+  if(p<0.10) return p/0.10*20;
+  if(p<0.25) return 20+(p-0.10)/0.15*30;
+  return 50+(p-0.25)/0.75*50;
+}
+function fmtPct(p){ return (100*p).toFixed(p<0.1?1:1); }
+function points(x){
+  const b=MODEL.beta, s=PTS_PER_LP, out={};
+  ["male","alcohol","htn","lipid","ppi","anticoag","antrum","erosion","lobulation"].forEach(k=>out[k]=b[k]*x[k]*s);
+  out.bmi=b.bmi*(x.bmi-BMI_REF)*s;
+  return out;
+}
+
+function sync(fromNumber){
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed", String(state[b.dataset.key]===+b.dataset.val)));
+  const r=$("#bmiR"), n=$("#bmiN");
+  r.value=Math.min(40,Math.max(15,state.bmi)); if(!fromNumber) n.value=state.bmi.toFixed(1);
+  $("#bmiWarn").style.display=(state.bmi<15.5||state.bmi>38)?"block":"none";
+  const p=predict(state), g=riskGroup(p);
+  $("#pnum").textContent=fmtPct(p);
+  const col={low:"var(--low)",mid:"var(--mid)",high:"var(--high)"}[g], soft={low:"var(--low-soft)",mid:"var(--mid-soft)",high:"var(--high-soft)"}[g];
+  $("#pnum").style.color=col;
+  const bd=$("#badge"); bd.style.background=soft; bd.style.color=col; bd.querySelector("i").style.background=col;
+  $("#badgeText").textContent=t(g+"R");
+  $("#marker").style.left=barPos(p)+"%";
+  const pr=predictRecal(state); $("#rnum").textContent=fmtPct(pr);
+  $("#mnum").textContent=fmtPct(p); $("#mnum").style.color=col;
+  const mb=$("#mbadge"); mb.style.background=soft; mb.style.color=col; mb.querySelector("i").style.background=col; $("#mbadgeText").textContent=t(g+"R");
+  // observed table
+  const tb=$("#obsBody"); tb.innerHTML="";
+  ["low","mid","high"].forEach(k=>{
+    const c={low:"var(--low)",mid:"var(--mid)",high:"var(--high)"}[k];
+    const tr=document.createElement("tr"); if(k===g) tr.className="cur";
+    tr.innerHTML=`<td><i style="background:${c}"></i>${t(k+"R")}</td><td>${t("obsFmt")(...GROUPS[k].all)}</td><td>${t("obsFmt")(...GROUPS[k].val)}</td>`;
+    tb.appendChild(tr);
+  });
+  // contributions
+  const pts=points(state);
+  const cb=$("#contrib"); cb.innerHTML="";
+  FIELDS.forEach(f=>{
+    const v=Math.max(0,pts[f.key]); const w=Math.min(100,v/100*100);
+    cb.insertAdjacentHTML("beforeend",`<div class="nm" title="${t("f_"+f.key)}">${t("f_"+f.key)}</div><div class="track"><div class="fill" style="width:${w}%"></div></div><div class="pts">${Math.round(v)}</div>`);
+  });
+  drawNomo(Object.values(pts).reduce((a,b)=>a+b,0), p, col);
+  window.__last={p,pr,g,total:Object.values(pts).reduce((a,b)=>a+b,0)};
+}
+
+function drawNomo(total,p,col){
+  const svg=$("#nomo"), L=40, R=500, maxP=480, X=v=>L+(R-L)*Math.min(Math.max(v,0),maxP)/maxP;
+  const probAt=pt=>1/(1+Math.exp(-(LP_AT_ZERO+pt/PTS_PER_LP)));
+  const ptAt=pr=>(Math.log(pr/(1-pr))-LP_AT_ZERO)*PTS_PER_LP;
+  let s=`<g font-size="10.5" fill="#5d6b7a" font-family="inherit">`;
+  s+=`<text x="${L}" y="16" font-weight="600" fill="#1b2a3a">${t("totalPts")}</text>`;
+  s+=`<line x1="${L}" y1="36" x2="${R}" y2="36" stroke="#9aa8b6"/>`;
+  for(let v=0; v<=maxP; v+=20){ const x=X(v), big=v%100===0; s+=`<line x1="${x}" y1="36" x2="${x}" y2="${big?30:33}" stroke="#9aa8b6"/>`; if(big) s+=`<text x="${x}" y="27" text-anchor="middle">${v}</text>`; }
+  s+=`<text x="${L}" y="78" font-weight="600" fill="#1b2a3a">${t("probAxis")}</text>`;
+  s+=`<line x1="${L}" y1="86" x2="${R}" y2="86" stroke="#9aa8b6"/>`;
+  [0.02,0.05,0.1,0.2,0.3,0.5,0.7,0.9].forEach(pr=>{ const pt=ptAt(pr); if(pt<0||pt>maxP) return; const x=X(pt);
+    s+=`<line x1="${x}" y1="86" x2="${x}" y2="92" stroke="#9aa8b6"/><text x="${x}" y="105" text-anchor="middle">${pr<0.1?pr.toFixed(2):pr.toFixed(1)}</text>`; });
+  // zones on probability axis
+  const z1=X(ptAt(0.10)), z2=X(ptAt(0.25));
+  s+=`<rect x="${L}" y="83" width="${z1-L}" height="6" fill="#2e9e6b" opacity=".28"/><rect x="${z1}" y="83" width="${z2-z1}" height="6" fill="#e0a020" opacity=".3"/><rect x="${z2}" y="83" width="${R-z2}" height="6" fill="#d2513f" opacity=".25"/>`;
+  const xm=X(total);
+  s+=`<line x1="${xm}" y1="40" x2="${xm}" y2="82" stroke="${col}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  s+=`<circle cx="${xm}" cy="36" r="5" fill="${col}"/><circle cx="${xm}" cy="86" r="5" fill="${col}"/>`;
+  const lbl=`${Math.round(total)} → ${(100*p).toFixed(1)}%`, lx=Math.min(Math.max(xm,L+40),R-40);
+  s+=`<text x="${lx}" y="64" text-anchor="middle" font-weight="700" fill="${col}" font-size="11.5" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${lbl}</text>`;
+  s+=`</g>`; svg.innerHTML=s;
+}
+
+function buildTicks(){
+  const tk=$("#ticks"); tk.innerHTML="";
+  [[0,"0%"],[0.05,"5%"],[0.10,"10%"],[0.25,"25%"],[0.5,"50%"],[1,"100%"]].forEach(([p,l])=>{ const s=document.createElement("span"); s.style.left=barPos(p)+"%"; s.textContent=l; if(p===1) s.style.transform="translateX(-100%)"; if(p===0) s.style.transform="none"; tk.appendChild(s); });
+}
+function buildAbout(){
+  const b=MODEL.beta, f=v=>(v>=0?"+ ":"− ")+Math.abs(v).toFixed(4);
+  $("#eq").textContent =
+`LP = ${MODEL.intercept.toFixed(4)}
+     ${f(b.male)} × male (1 = male)
+     ${f(b.bmi)} × BMI (kg/m²)
+     ${f(b.alcohol)} × regular alcohol drinking
+     ${f(b.htn)} × hypertension
+     ${f(b.lipid)} × dyslipidemia
+     ${f(b.ppi)} × PPI use
+     ${f(b.anticoag)} × anticoagulant use
+     ${f(b.antrum)} × antral/angular location
+     ${f(b.erosion)} × erosion or white coating
+     ${f(b.lobulation)} × lobulation
+Risk = 1 / (1 + exp(−LP))      binary predictors: 1 = present, 0 = absent
+Recalibrated risk = 1 / (1 + exp(−(${MODEL.recal.a.toFixed(4)} + ${MODEL.recal.b.toFixed(4)} × LP)))`;
+  $("#defs").innerHTML=t("defs").map(d=>`<li>${d}</li>`).join("");
+}
+
+function applyLang(l){
+  lang=l; document.documentElement.lang = l==="zh"?"zh-CN":"en";
+  document.title=t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ const v=t(el.dataset.i18n); if(typeof v==="string") el.innerHTML=v; });
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===l)));
+  try{ localStorage.setItem("ghp-calc-lang",l); }catch(e){}
+  buildInputs(); buildAbout(); sync();
+}
+
+function toast(msg){ const el=$("#toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1800); }
+function summary(){
+  const L=window.__last, lines=[t("sumHead"), ""];
+  FIELDS.forEach(f=>{
+    let v;
+    if(f.key==="bmi") v=state.bmi.toFixed(1);
+    else if(f.type==="yn") v=t(state[f.key]?"yes":"no");
+    else v=t(f.opts.find(o=>o[0]===state[f.key])[1]);
+    lines.push(`${t("f_"+f.key)}: ${v}`);
+  });
+  lines.push("", `${t("sumRisk")}: ${(100*L.p).toFixed(1)}%`, `${t("sumGroup")}: ${t(L.g+"R")}`, `${t("sumRecal")}: ${(100*L.pr).toFixed(1)}%`, `${t("sumPts")}: ${Math.round(L.total)}`);
+  return lines.join("\n");
+}
+
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>applyLang(b.dataset.lang)));
+$("#reset").addEventListener("click",()=>{ state={...DEFAULT}; sync(); });
+$("#example").addEventListener("click",()=>{ state={...EXAMPLE}; sync(); });
+$("#print").addEventListener("click",()=>{ document.querySelector("details").open=true; window.print(); });
+$("#copy").addEventListener("click",async()=>{
+  const txt=summary();
+  try{ await navigator.clipboard.writeText(txt); toast(t("copied")); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(t("copied")); }catch(e2){ toast(t("copyFail")); } ta.remove(); }
+});
+
+buildTicks();
+const mbar=$("#mbar"), goRes=()=>$("#h-out").scrollIntoView({behavior:"smooth",block:"start"});
+mbar.addEventListener("click",goRes); mbar.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); goRes(); } });
+if("IntersectionObserver" in window){
+  new IntersectionObserver(es=>es.forEach(e=>mbar.classList.toggle("hide",e.isIntersecting)),{threshold:0.15}).observe($(".result"));
+}
+let init="en";
+try{ const s=localStorage.getItem("ghp-calc-lang"); if(s==="zh"||s==="en") init=s; else if((navigator.language||"").toLowerCase().startsWith("zh")) init="zh"; }catch(e){}
+applyLang(init);
+</script>
+</body>
+</html>
