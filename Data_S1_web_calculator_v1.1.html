@@ -415,7 +415,7 @@ function buildInputs(){
     const row=document.createElement("div"); row.className="row";
     const lab=document.createElement("div"); lab.className="label";
     const h=t("h_"+f.key);
-    lab.innerHTML=`<b id="lb-${f.key}">${t("f_"+f.key)}</b>${h?`<small>${h}</small`:""}`;
+    lab.innerHTML=`<b id="lb-${f.key}">${t("f_"+f.key)}</b>${h?`<small>${h}</small>`:""}`;
     if(f.key==="bmi"){ const w=document.createElement("div"); w.className="warn"; w.id="bmiWarn"; w.textContent=t("bmiWarn"); lab.appendChild(w); }
     row.appendChild(lab);
     if(f.type==="bmi"){
